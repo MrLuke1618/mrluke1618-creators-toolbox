@@ -12,40 +12,37 @@ const Card: React.FC<CardProps> = ({ title, description, helpContent, children }
   const helpId = `help-content-${title.replace(/\s+/g, '-')}`;
 
   return (
-    <div className="bg-white p-6 sm:p-8 rounded-lg shadow-md ring-1 ring-black/5">
-      <div className="flex justify-between items-start mb-4">
+    <div className="bg-[#111827] border border-[#263248] p-5 sm:p-7 rounded-xl shadow-xl">
+      <div className="flex flex-wrap justify-between items-start gap-3 mb-4 pb-3 border-b border-[#263248]">
         <div>
-            <h2 className="text-xl font-bold text-gray-900 mb-1">{title}</h2>
-            <p className="text-gray-500 text-sm">{description}</p>
+          <h2 className="text-xl font-bold text-slate-50 mb-1">{title}</h2>
+          <p className="text-slate-300 text-sm">{description}</p>
         </div>
         {helpContent && (
-            <button
-                onClick={() => setIsHelpOpen(!isHelpOpen)}
-                aria-expanded={isHelpOpen}
-                aria-controls={helpId}
-                className="flex items-center gap-2 flex-shrink-0 ml-4 px-3 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 rounded-full transition-all duration-200"
-                aria-label="How to use this tool"
-            >
-                <i className="fas fa-question-circle"></i>
-                <span>Help</span>
-            </button>
+          <button
+            type="button"
+            onClick={() => setIsHelpOpen(!isHelpOpen)}
+            aria-expanded={isHelpOpen}
+            aria-controls={helpId}
+            className="flex items-center gap-2 flex-shrink-0 px-3 py-1.5 text-xs font-semibold text-cyan-300 bg-[#1A2333] hover:border-cyan-400 border border-[#263248] rounded-full transition-all"
+            aria-label="How to use this tool"
+          >
+            <i className="fas fa-question-circle" />
+            <span>Guide</span>
+          </button>
         )}
       </div>
 
-      {helpContent && (
+      {helpContent && isHelpOpen && (
         <div
-            id={helpId}
-            className={`transition-all duration-300 ease-in-out overflow-hidden ${isHelpOpen ? 'max-h-screen' : 'max-h-0'}`}
+          id={helpId}
+          className="mb-5 p-4 bg-[#090D16] border-l-4 border-cyan-400 text-sm text-slate-300 rounded-r-lg"
         >
-            <div className="mb-6 p-4 bg-indigo-50 border-l-4 border-indigo-400 text-sm text-gray-700 rounded-r-lg">
-                {helpContent}
-            </div>
+          {helpContent}
         </div>
       )}
 
-      <div className="space-y-6">
-        {children}
-      </div>
+      <div className="space-y-6">{children}</div>
     </div>
   );
 };

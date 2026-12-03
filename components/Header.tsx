@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Tool, ToolCategory } from '../types';
 import { CATEGORIZED_TOOLS } from '../constants';
@@ -11,158 +10,159 @@ interface HeaderProps {
   onExport: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ activeCategory, setActiveCategory, activeTool, setActiveTool, onExport }) => {
-    const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const [isExportTooltipOpen, setExportTooltipOpen] = useState(false);
-    
-    const handleCategoryClick = (category: ToolCategory) => {
-        setActiveCategory(category);
-        // Set the first tool of that category as active
-        const firstTool = CATEGORIZED_TOOLS.find(c => c.category === category)?.tools[0];
-        if (firstTool) {
-            setActiveTool(firstTool.id);
-        }
-         if (window.innerWidth < 1024) { // Close menu on selection on mobile
-            setMobileMenuOpen(false);
-        }
-    };
+const Header: React.FC<HeaderProps> = ({
+  activeCategory,
+  setActiveCategory,
+  activeTool,
+  setActiveTool,
+  onExport,
+}) => {
+  const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-    const handleToolClick = (toolId: Tool) => {
-        setActiveTool(toolId);
-        if (window.innerWidth < 1024) { // Close menu on selection on mobile
-            setMobileMenuOpen(false);
-        }
-    };
+  const handleCategoryClick = (category: ToolCategory) => {
+    setActiveCategory(category);
+    const firstTool = CATEGORIZED_TOOLS.find((c) => c.category === category)?.tools[0];
+    if (firstTool) {
+      setActiveTool(firstTool.id);
+    }
+    if (window.innerWidth < 1024) {
+      setMobileMenuOpen(false);
+    }
+  };
+
+  const handleToolClick = (toolId: Tool) => {
+    setActiveTool(toolId);
+    if (window.innerWidth < 1024) {
+      setMobileMenuOpen(false);
+    }
+  };
 
   return (
-    <header className="bg-gradient-to-r from-indigo-600 to-purple-700 shadow-lg text-white sticky top-0 z-50">
-      <div className="container mx-auto px-4">
-        {/* Top Bar */}
-        <div className="flex items-center justify-between py-3">
-          <div className="flex items-center">
-            <h1 className="text-xl sm:text-2xl font-bold">Creator's Toolbox</h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="hidden lg:flex items-center gap-2 relative">
-                <button
-                    onClick={onExport}
-                    aria-label="Export Project"
-                    className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold bg-white/20 hover:bg-white/30 rounded-md transition-all duration-200"
-                >
-                    <i className="fas fa-download"></i>
-                    <span>Export Project</span>
-                </button>
-                <button
-                    onMouseEnter={() => setExportTooltipOpen(true)}
-                    onMouseLeave={() => setExportTooltipOpen(false)}
-                    onClick={() => setExportTooltipOpen(!isExportTooltipOpen)}
-                    aria-label="Export help"
-                    className="w-6 h-6 flex items-center justify-center text-xs bg-white/20 hover:bg-white/30 rounded-full transition-all duration-200"
-                >
-                    <i className="fas fa-question"></i>
-                </button>
-                {isExportTooltipOpen && (
-                    <div className="absolute top-full right-0 mt-2 w-72 p-3 text-xs text-left text-white bg-gray-800 rounded-md shadow-lg z-10">
-                        Exports all generated content into a single Markdown (.md) file. This file can be easily imported into tools like <strong className="font-bold">Notion</strong> or <strong className="font-bold">Slack</strong> for easy project management and team collaboration.
-                    </div>
-                )}
+    <header className="bg-[#111827]/95 backdrop-blur border-b border-[#263248] text-slate-100 sticky top-0 z-30">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-6">
+        <div className="flex items-center justify-between py-2.5 gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[#1A2333] border border-amber-400/60 flex items-center justify-center flex-shrink-0 text-amber-400 font-bold text-xs">
+              5/5
             </div>
-            <button 
-                className="lg:hidden text-2xl"
-                onClick={() => setMobileMenuOpen(!isMobileMenuOpen)}
-                aria-label="Toggle navigation menu"
-                aria-expanded={isMobileMenuOpen}
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-xl font-bold text-slate-50 truncate">
+                Creator&apos;s <span className="text-amber-400">Toolbox</span>
+              </h1>
+              <p className="text-[11px] text-slate-400 hidden sm:block">
+                Launch Cockpit &amp; 17-Module Growth Suite
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onExport}
+              aria-label="Export Project"
+              className="hidden sm:flex items-center gap-2 px-3 py-1.5 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-[#090D16] rounded-lg transition-colors"
             >
-                <i className={`fas ${isMobileMenuOpen ? 'fa-times' : 'fa-bars'}`}></i>
+              <i className="fas fa-download" />
+              <span>Export Markdown</span>
+            </button>
+            <button
+              type="button"
+              className="lg:hidden px-2.5 py-1.5 rounded-lg bg-[#1A2333] border border-[#263248] text-slate-200 text-sm"
+              onClick={() => setMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Toggle navigation menu"
+              aria-expanded={isMobileMenuOpen}
+            >
+              <i className={`fas ${isMobileMenuOpen ? 'fa-times' : 'fa-bars'}`} />
             </button>
           </div>
         </div>
 
-        {/* Desktop Navigation */}
-        <div className="hidden lg:flex flex-col border-t border-white/20 pt-3 pb-2">
-            {/* Categories */}
-            <nav className="flex items-center justify-center space-x-4 mb-3">
-                {CATEGORIZED_TOOLS.map((cat) => (
-                    <button
-                        key={cat.category}
-                        onClick={() => handleCategoryClick(cat.category)}
-                        className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-full transition-all duration-200 ${
-                        activeCategory === cat.category ? 'bg-white text-indigo-700' : 'hover:bg-white/20'
-                        }`}
-                    >
-                        <i className={cat.icon}></i>
-                        <span>{cat.name}</span>
-                    </button>
-                ))}
-            </nav>
-            {/* Tools for active category */}
-            <div className="flex justify-center items-center p-1 rounded-lg bg-black/10 min-h-[40px]">
-                {CATEGORIZED_TOOLS.find(c => c.category === activeCategory)?.tools.map((tool) => (
-                    <button
-                        key={tool.id}
-                        onClick={() => handleToolClick(tool.id)}
-                        className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors duration-200 ${
-                        activeTool === tool.id ? 'bg-white/90 text-indigo-700' : 'text-white/80 hover:bg-white/20'
-                        }`}
-                    >
-                        {tool.name}
-                    </button>
-                ))}
-            </div>
+        {/* Desktop Category & Tool Dock */}
+        <div className="hidden lg:flex flex-col border-t border-[#263248] pt-2.5 pb-2.5 gap-2">
+          <nav className="flex flex-wrap items-center justify-center gap-2">
+            {CATEGORIZED_TOOLS.map((cat) => (
+              <button
+                type="button"
+                key={cat.category}
+                onClick={() => handleCategoryClick(cat.category)}
+                className={`flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold rounded-full border transition-all ${
+                  activeCategory === cat.category
+                    ? 'bg-amber-500 text-[#090D16] border-amber-400'
+                    : 'bg-[#1A2333] text-slate-200 border-[#263248] hover:border-cyan-400/60'
+                }`}
+              >
+                <i className={cat.icon} />
+                <span>{cat.name}</span>
+              </button>
+            ))}
+          </nav>
+
+          <div className="flex flex-wrap justify-center items-center gap-1.5 p-1.5 rounded-lg bg-[#090D16] border border-[#263248]">
+            {CATEGORIZED_TOOLS.find((c) => c.category === activeCategory)?.tools.map((tool) => (
+              <button
+                type="button"
+                key={tool.id}
+                onClick={() => handleToolClick(tool.id)}
+                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
+                  activeTool === tool.id
+                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50'
+                    : 'text-slate-300 hover:bg-[#1A2333] hover:text-white'
+                }`}
+              >
+                {tool.name}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-       {/* Mobile Navigation */}
-      <div className={`lg:hidden absolute top-full left-0 w-full bg-gradient-to-r from-indigo-600 to-purple-700 shadow-lg transition-all duration-300 ease-in-out ${isMobileMenuOpen ? 'max-h-screen' : 'max-h-0'} overflow-hidden`}>
-          <div className="container mx-auto px-4 py-4 space-y-4">
-            {CATEGORIZED_TOOLS.map(cat => (
-                <div key={cat.category}>
-                    <button 
-                        onClick={() => handleCategoryClick(cat.category)}
-                        className={`w-full text-left flex items-center gap-3 p-3 rounded-lg text-base font-bold ${activeCategory === cat.category ? 'bg-white text-indigo-700' : 'hover:bg-white/20'}`}
+      {/* Mobile / Tablet Navigation Drawer */}
+      {isMobileMenuOpen ? (
+        <div className="lg:hidden border-t border-[#263248] bg-[#111827] px-4 py-3 space-y-3">
+          {CATEGORIZED_TOOLS.map((cat) => (
+            <div key={cat.category} className="space-y-1.5">
+              <button
+                type="button"
+                onClick={() => handleCategoryClick(cat.category)}
+                className={`w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-bold ${
+                  activeCategory === cat.category
+                    ? 'bg-amber-500 text-[#090D16]'
+                    : 'bg-[#1A2333] text-slate-200'
+                }`}
+              >
+                <i className={`${cat.icon} w-4 text-center`} />
+                <span>{cat.name}</span>
+              </button>
+              {activeCategory === cat.category && (
+                <div className="pl-4 flex flex-wrap gap-1.5">
+                  {cat.tools.map((tool) => (
+                    <button
+                      type="button"
+                      key={tool.id}
+                      onClick={() => handleToolClick(tool.id)}
+                      className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+                        activeTool === tool.id
+                          ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50'
+                          : 'bg-[#090D16] text-slate-300 border border-[#263248]'
+                      }`}
                     >
-                         <i className={`${cat.icon} w-5 text-center`}></i>
-                         <span>{cat.name}</span>
+                      {tool.name}
                     </button>
-                    {activeCategory === cat.category && (
-                        <div className="pl-8 pt-2 space-y-1">
-                            {cat.tools.map(tool => (
-                                <button
-                                    key={tool.id}
-                                    onClick={() => handleToolClick(tool.id)}
-                                    className={`w-full text-left block px-3 py-1.5 rounded-md text-sm ${activeTool === tool.id ? 'bg-white/20 font-semibold' : 'text-white/80'}`}
-                                >
-                                    {tool.name}
-                                </button>
-                            ))}
-                        </div>
-                    )}
+                  ))}
                 </div>
-            ))}
-            <div className="flex items-center gap-2 pt-2 border-t border-white/20">
-                <button
-                    onClick={onExport}
-                    aria-label="Export Project"
-                    className="flex-grow flex items-center justify-center gap-2 px-3 py-2 text-sm font-semibold bg-white/20 hover:bg-white/30 rounded-md transition-all duration-200"
-                >
-                    <i className="fas fa-download"></i>
-                    <span>Export Project</span>
-                </button>
-                 <button
-                    onClick={() => setExportTooltipOpen(!isExportTooltipOpen)}
-                    aria-label="Export help"
-                    className="w-10 h-10 flex-shrink-0 flex items-center justify-center text-base bg-white/20 hover:bg-white/30 rounded-md transition-all duration-200"
-                >
-                    <i className="fas fa-question"></i>
-                </button>
+              )}
             </div>
-            {isExportTooltipOpen && (
-                 <div className="p-3 text-xs text-left text-white bg-gray-800 rounded-md shadow-lg">
-                    Exports all generated content into a single Markdown (.md) file. This file can be easily imported into tools like <strong className="font-bold">Notion</strong> or <strong className="font-bold">Slack</strong> for easy project management and team collaboration.
-                </div>
-            )}
-          </div>
-      </div>
+          ))}
+          <button
+            type="button"
+            onClick={onExport}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold bg-amber-500 text-[#090D16] rounded-lg"
+          >
+            <i className="fas fa-download" />
+            <span>Export Markdown</span>
+          </button>
+        </div>
+      ) : null}
     </header>
   );
 };
