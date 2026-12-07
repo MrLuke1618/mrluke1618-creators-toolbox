@@ -29,12 +29,12 @@ const LaunchTelemetryDeck: React.FC<LaunchTelemetryDeckProps> = ({
   return (
     <section
       aria-label="Launch Cockpit Telemetry Grid"
-      className="bg-[#111827] border border-[#263248] rounded-xl p-4 sm:p-5 mb-5 shadow-xl space-y-4"
+      className="h-full min-h-0 bg-[#090D16] border border-[#1E293B] rounded-xl p-4 flex flex-col justify-between gap-3 overflow-hidden"
     >
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
           {/* SVG Readiness Ring */}
-          <div className="relative w-16 h-16 flex-shrink-0">
+          <div className="relative w-14 h-14 flex-shrink-0">
             <svg viewBox="0 0 64 64" className="w-full h-full">
               <circle
                 cx="32"
@@ -49,7 +49,7 @@ const LaunchTelemetryDeck: React.FC<LaunchTelemetryDeckProps> = ({
                 cy="32"
                 r={radius}
                 fill="none"
-                stroke={readinessPct >= 50 ? '#34D399' : '#F59E0B'}
+                stroke="#2DD4BF"
                 strokeWidth="6"
                 strokeDasharray={circumference}
                 strokeDashoffset={strokeOffset}
@@ -57,23 +57,23 @@ const LaunchTelemetryDeck: React.FC<LaunchTelemetryDeckProps> = ({
                 transform="rotate(-90 32 32)"
               />
             </svg>
-            <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-50">
+            <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white">
               {readinessPct}%
             </div>
           </div>
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-400/50">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-[#2DD4BF]/15 text-[#2DD4BF] border border-[#2DD4BF]/40">
                 Launch Cockpit · {completedCount}/{totalTools} Modules Ready
               </span>
               {inboundSourceLabel ? (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#2DD4BF]/15 text-[#2DD4BF] border border-[#2DD4BF]/40">
                   Synced: {inboundSourceLabel}
                 </span>
               ) : null}
             </div>
-            <p className="text-sm font-semibold text-slate-100 truncate mt-1 max-w-2xl">
+            <p className="text-sm font-semibold text-white truncate mt-1 max-w-2xl">
               Mission Focus: {videoTopic}
             </p>
           </div>
@@ -82,22 +82,23 @@ const LaunchTelemetryDeck: React.FC<LaunchTelemetryDeckProps> = ({
         <button
           type="button"
           onClick={onExportMarkdown}
-          className="px-3.5 py-2 rounded-lg text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/50 hover:bg-cyan-500/25 transition-colors"
+          data-guide="Export your complete Launch Brief and all completed modules as a Markdown file."
+          className="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#2DD4BF] text-[#05070B] hover:brightness-110 transition-all"
         >
           Export Launch Brief (.MD)
         </button>
       </div>
 
       {/* 17-Module Telemetry Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+      <div className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 overflow-hidden">
         {CATEGORIZED_TOOLS.map((cat) => (
           <div
             key={cat.category}
-            className="bg-[#090D16] border border-[#263248] rounded-lg p-3 space-y-2"
+            className="bg-[#05070B] border border-[#1E293B] rounded-xl p-3 flex flex-col gap-2 overflow-hidden"
           >
-            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+            <div className="flex items-center justify-between text-[11px] font-mono font-bold uppercase tracking-wider text-[#2DD4BF]">
               <span>{cat.name}</span>
-              <span className="text-slate-400">
+              <span className="text-[#94A3B8]">
                 {cat.tools.filter((t) => Boolean(projectData[t.id])).length}/{cat.tools.length}
               </span>
             </div>
@@ -110,12 +111,13 @@ const LaunchTelemetryDeck: React.FC<LaunchTelemetryDeckProps> = ({
                     key={tool.id}
                     type="button"
                     onClick={() => onSelectTool(cat.category, tool.id)}
-                    className={`px-2 py-1 rounded text-[11px] font-semibold border transition-colors ${
+                    data-guide={`Jump straight to ${tool.name} in ${cat.name}.`}
+                    className={`px-2 py-1 rounded text-[11px] font-semibold border transition-all hover:-translate-y-0.5 ${
                       isActive
-                        ? 'bg-amber-500 text-[#090D16] border-amber-400'
+                        ? 'bg-[#2DD4BF] text-[#05070B] border-[#2DD4BF]'
                         : isDone
-                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40 hover:border-emerald-300'
-                        : 'bg-[#1A2333] text-slate-300 border-[#263248] hover:border-cyan-400/50'
+                        ? 'bg-[#2DD4BF]/15 text-[#2DD4BF] border-[#2DD4BF]/40 hover:border-[#2DD4BF]'
+                        : 'bg-[#131B2E] text-[#CBD5E1] border-[#1E293B] hover:border-[#2DD4BF]/50'
                     }`}
                   >
                     {isDone ? '✓ ' : ''}

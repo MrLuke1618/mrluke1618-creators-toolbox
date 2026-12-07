@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useRef } from 'react';
-import Header from './components/Header';
-import Footer from './components/Footer';
 import LaunchTelemetryDeck from './components/LaunchTelemetryDeck';
+import { EcosystemHudShell } from './components/hud/EcosystemHudShell';
 import TopicIdeation from './components/tools/TopicIdeation';
 import ChannelSetup from './components/tools/ChannelSetup';
 import AudiencePersonaGenerator from './components/tools/AudiencePersonaGenerator';
@@ -56,6 +55,7 @@ const App: React.FC = () => {
   const [downloadCounts, setDownloadCounts] = useState<Record<string, number>>({});
   const [inboundSourceLabel, setInboundSourceLabel] = useState<string | null>(null);
   const [isSandboxOpen, setIsSandboxOpen] = useState<boolean>(false);
+  const [showTelemetry, setShowTelemetry] = useState<boolean>(false);
 
   const sandboxSnapshotRef = useRef<SandboxSnapshot | null>(null);
 
@@ -303,37 +303,158 @@ const App: React.FC = () => {
     }
   };
 
+  const activeCatObj =
+    CATEGORIZED_TOOLS.find((c) => c.category === activeCategory) || CATEGORIZED_TOOLS[0];
+  const completedCount = TOOLS.filter((tool) => Boolean(projectData[tool.id])).length;
+  const readinessPct = Math.round((completedCount / TOOLS.length) * 100);
+
+  const headerCenter = (
+    <nav className="flex items-center gap-1 rounded-xl border border-[#1E293B] bg-[#05070B] p-1">
+      {CATEGORIZED_TOOLS.map((cat) => {
+        const active = activeCategory === cat.category && !showTelemetry;
+        return (
+          <button
+            key={cat.category}
+            type="button"
+            onClick={() => {
+              setShowTelemetry(false);
+              setActiveCategory(cat.category);
+              if (cat.tools[0]) setActiveTool(cat.tools[0].id);
+            }}
+            data-guide={`Open the ${cat.name} category (${cat.tools.length} creator modules).`}
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${
+              active
+                ? 'bg-[#2DD4BF]/20 text-[#2DD4BF] border border-[#2DD4BF]/50'
+                : 'text-[#CBD5E1] hover:text-white border border-transparent'
+            }`}
+          >
+            {cat.name}
+          </button>
+        );
+      })}
+    </nav>
+  );
+
+  const headerRight = (
+    <div className="flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={() => setShowTelemetry((v) => !v)}
+        data-guide="Toggle the full 17-Module Launch Telemetry Cockpit to inspect readiness across all categories."
+        className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-bold transition ${
+          showTelemetry
+            ? 'border-[#2DD4BF] bg-[#2DD4BF]/20 text-[#2DD4BF]'
+            : 'border-[#1E293B] bg-[#05070B] text-[#CBD5E1] hover:text-white'
+        }`}
+      >
+        {showTelemetry ? 'Back to Tool' : `Cockpit (${readinessPct}%)`}
+      </button>
+      <button
+        type="button"
+        onClick={handleExport}
+        data-guide="Download your complete Launch Brief and completed module outputs as a Markdown file."
+        className="min-h-[34px] px-2.5 rounded-lg border border-[#2DD4BF]/40 bg-[#2DD4BF]/15 hover:bg-[#2DD4BF]/25 text-xs font-bold text-[#2DD4BF] transition"
+      >
+        Export .MD
+      </button>
+    </div>
+  );
+
   return (
-    <div className="flex flex-col min-h-screen font-sans text-slate-100 bg-[#090D16] overflow-x-hidden">
-      <EcosystemBar
-        appId="mrluke1618-creators-toolbox"
-        pipeline="A"
-        onBuildHandoff={handleBuildHandoff}
-        onApplyHandoff={handleApplyHandoff}
-        onOpenSandbox={openSandbox}
-      />
-      <Header
-        activeCategory={activeCategory}
-        setActiveCategory={setActiveCategory}
-        activeTool={activeTool}
-        setActiveTool={setActiveTool}
-        onExport={handleExport}
-      />
-      <main className="toolbox-cockpit flex-grow w-full max-w-[1600px] mx-auto px-3 sm:px-6 py-5">
-        <LaunchTelemetryDeck
-          projectData={projectData}
-          activeTool={activeTool}
-          videoTopic={videoTopic}
-          inboundSourceLabel={inboundSourceLabel}
-          onSelectTool={(category, tool) => {
-            setActiveCategory(category);
-            setActiveTool(tool);
-          }}
-          onExportMarkdown={handleExport}
-        />
-        <div>{renderActiveTool()}</div>
-      </main>
-      <Footer />
+    <>
+      <EcosystemHudShell
+        title="Creator's Toolbox"
+        wing="creator-lab"
+        badgeIcon={<span className="font-mono text-[10px] font-extrabold">5/5</span>}
+        topStrip={
+          <EcosystemBar
+            appId="mrluke1618-creators-toolbox"
+            pipeline="A"
+            onBuildHandoff={handleBuildHandoff}
+            onApplyHandoff={handleApplyHandoff}
+            onOpenSandbox={openSandbox}
+          />
+        }
+        headerCenter={headerCenter}
+        headerRight={headerRight}
+        defaultGuide="Pipeline A Step 5 of 5: Package titles, SEO, thumbnails, and launch checklists, then export your Launch Brief. Press [P] for Dev Sandbox."
+      >
+        {showTelemetry ? (
+          <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
+            <LaunchTelemetryDeck
+              projectData={projectData}
+              activeTool={activeTool}
+              videoTopic={videoTopic}
+              inboundSourceLabel={inboundSourceLabel}
+              onSelectTool={(category, tool) => {
+                setActiveCategory(category);
+                setActiveTool(tool);
+                setShowTelemetry(false);
+              }}
+              onExportMarkdown={handleExport}
+            />
+          </div>
+        ) : (
+          <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
+            {/* Left Category Tool Rack */}
+            <aside className="lg:col-span-4 h-full min-h-0 bg-[#090D16] border border-[#1E293B] rounded-xl p-3.5 flex flex-col justify-between gap-3 overflow-hidden">
+              <div className="shrink-0 space-y-1.5 border-b border-[#1E293B] pb-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#2DD4BF]">
+                    Pipeline A · Step 5 / 5
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#2DD4BF]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] animate-pulse" />
+                    {completedCount}/{TOOLS.length} Ready
+                  </span>
+                </div>
+                <p className="text-xs font-semibold text-white truncate">Focus: {videoTopic}</p>
+                {inboundSourceLabel && (
+                  <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#2DD4BF]/15 text-[#2DD4BF] border border-[#2DD4BF]/40">
+                    Synced: {inboundSourceLabel}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex-1 min-h-0 flex flex-col gap-1.5 overflow-hidden">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                  {activeCatObj.name} Modules
+                </span>
+                <div className="flex-1 min-h-0 grid grid-cols-1 gap-1.5 overflow-hidden">
+                  {activeCatObj.tools.map((tool) => {
+                    const isActive = activeTool === tool.id;
+                    const isDone = Boolean(projectData[tool.id]);
+                    return (
+                      <button
+                        key={tool.id}
+                        type="button"
+                        onClick={() => setActiveTool(tool.id)}
+                        data-guide={`Open ${tool.name} to configure and generate this launch asset.`}
+                        className={`group px-3 py-2 rounded-lg text-left border transition-all flex items-center justify-between gap-2 hover:-translate-y-0.5 ${
+                          isActive
+                            ? 'bg-[#2DD4BF]/20 border-[#2DD4BF] text-[#2DD4BF]'
+                            : 'bg-[#131B2E] border-[#1E293B] text-[#CBD5E1] hover:border-[#2DD4BF]/50 hover:text-white'
+                        }`}
+                      >
+                        <span className="text-xs font-bold truncate">{tool.name}</span>
+                        <span className="shrink-0 font-mono text-[10px] font-bold">
+                          {isDone ? '✓ READY' : isActive ? 'ACTIVE' : 'OPEN'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </aside>
+
+            {/* Right Active Tool Console */}
+            <section className="lg:col-span-8 h-full min-h-0 bg-[#090D16] border border-[#1E293B] rounded-xl p-4 overflow-hidden flex flex-col">
+              <div className="flex-1 min-h-0 overflow-hidden">{renderActiveTool()}</div>
+            </section>
+          </div>
+        )}
+      </EcosystemHudShell>
+
       <DevSandboxModal
         appId="mrluke1618-creators-toolbox"
         pipeline="A"
@@ -344,7 +465,7 @@ const App: React.FC = () => {
         onBuildSampleHandoff={() => handleBuildHandoff().payload}
         onInjectHandoff={handleApplyHandoff}
       />
-    </div>
+    </>
   );
 };
 
